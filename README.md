@@ -8,7 +8,7 @@
 ## 特性
 
 - 🔍 **搜索**：关键词匹配工具名 / 描述 / 标签
-- 🗂️ **分类**：13 大类（含「MCP 工具」）+ 13 个使用场景入口
+- 🗂️ **分类**：15 大类（含「MCP 工具」）+ 14 个使用场景入口，当前收录 226 条工具 / Skill
 - ⭐ **收藏**：一键收藏常用工具，本地持久化
 - ➕ **本地添加**：页面内「+添加」按钮可暂存自己新装的 skill（存浏览器本地）
 - 📴 **离线可用**：全部 CSS/JS/SVG 内联，无任何外部依赖；断网也能开
@@ -54,39 +54,36 @@ Source 选 **Deploy from a branch** → Branch 选 **main** → 目录选 **/(ro
 
 ## 更新导航台内容
 
-### ⚠️ 不会自动同步（重要）
+### ✅ 已支持直接同步到线上
 
-GitHub Pages 是**静态托管**：仓库文件不变，线上页面就不会变。
-而且导航台的源文件在 WorkBuddy 沙箱里生成，**沙箱出网受限 + 没有你的 GitHub 凭证**，
-所以 AI 改完本地 `index.html` 后，**无法替你自动 push 到 GitHub**。
+本机 `~/.workbuddy/github-mcp-headers.txt` 保存了 GitHub PAT（**仅本地专用，绝不入库**）。
+AI 改完文件后可直接走 GitHub REST API 推到 `main` 分支，
+**不需要你双击 `deploy.bat`，也不需要在「自定义连接器」里点「信任」**。
 
-结论：**以后让我「更新导航台」不会自动同步到线上**，需要你本机做一次重新推送（半自动）。
+```bash
+cd C:/Users/lenovo/WorkBuddy/2026-10-23-11-14-11/skill-nav-hub
+python sync_online.py                        # 默认同步 index.html
+python sync_online.py index.html README.md   # 同步多个文件
+python sync_online.py --check                # 只比对，不推送
+```
 
-### 半自动更新流程
+脚本先比对线上内容：一致就跳过（不产生空提交），有差异才推送；
+自动把 Windows CRLF 归一成 LF，避免纯换行造成假改动。
+推送后约 1–2 分钟 `https://xiezuoxun.github.io/skill-nav-hub/` 生效。
 
-1. 你让我加 / 改某个 skill → AI 在本地 `index.html` 改好（含静态卡片）→ 把文件交给你；
-2. 你用下面任一种方式把最新 `index.html` 推上去（二选一）：
+> 备用通道：`deploy.bat` 仍可手动 `git push`；`sync_online.py` 走 REST API，
+> 不依赖本机 git 的网络，在本环境里也能直连。
 
-   **方式 A · 命令行（Git Bash / PowerShell / CMD 均可）**
-   ```bash
-   cd C:/Users/lenovo/WorkBuddy/2026-10-23-11-14-11/skill-nav-hub
-   git add index.html
-   git commit -m "更新：新增 xxx 工具"
-   git push
-   ```
+### 页面「+添加」的边界
 
-   **方式 B · GitHub Desktop（全程鼠标，不用命令行）**
-   打开 GitHub Desktop → 选中 skill-nav-hub 仓库 → 它会自动识别改动 →
-   写一句摘要 → 点 **Push origin** 即可。
-
-3. 推送后约 1–2 分钟，`https://xiezuoxun.github.io/skill-nav-hub/` 自动生效。
-
-> 注：页面「+添加」写入的是浏览器本地（localStorage），不会进源码、也不会跨设备同步；
-> 要正式入册并同步到线上，必须把条目写进 `index.html` 的静态卡片后提交推送。
+页面「+添加」写入的是浏览器本地（localStorage），不进源码、也不跨设备同步；
+要正式入册并同步到线上，须把条目写进 `index.html` 后由 AI 跑 `sync_online.py`。
 
 ## 文件说明
 
 | 文件 | 作用 |
 | --- | --- |
 | `index.html` | 导航台本体（单文件，含全部数据 / 样式 / 脚本） |
+| `sync_online.py` | 用 GitHub PAT 经 REST API 把本地文件同步到线上（自动比对，无差异不提交） |
+| `deploy.bat` | 备用：本机 `git add / commit / push` 一键推送 |
 | `README.md` | 本说明 |
